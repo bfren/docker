@@ -130,10 +130,13 @@ jobs:
       -
         name: Name layer cache
         # one cache per folder and platform - '/' is replaced so the platform can be used in a name
+        # a new cache every 6 hours (UTC), so a development build never tests layers - e.g. installed packages - more than
+        # 6 hours old (alpine 4.0.4's tests ran on a cached layer from before an Alpine busybox update that broke the
+        # release); there is no maximum age setting for the cache, and GitHub deletes the old ones after 7 days unused
         env:
           FOLDER: ${{ matrix.folder }}
           PLATFORM: ${{ matrix.platform }}
-        run: echo "CACHE_SCOPE=${FOLDER}-${PLATFORM//\//-}" >> "${GITHUB_ENV}"
+        run: echo "CACHE_SCOPE=${FOLDER}-${PLATFORM//\//-}-$(date -u +%Y%m%d)-$(( $(date -u +%-H) / 6 ))" >> "${GITHUB_ENV}"
       -
         name: Set up QEMU
         if: env.NATIVE != 'true'
