@@ -42,8 +42,19 @@ Then check the base - it must be a released version, never a `-dev` build:
 * `grep -n -- '-dev' generate-dockerfiles.sh Dockerfile* */Dockerfile 2>/dev/null` must find no base pin.
 * `gh release view v<BASE_VERSION> -R bfren/docker-<base>` must find the release.
 
-If the base isn't released, the image is **blocked**: carry on with steps 2 and 3, but don't push (step 4), and test
-locally instead (step 5).
+If `BASE_VERSION` (or the `FROM` / `BASE_IMAGE` pin) isn't released, the image is **blocked**: carry on with steps 2
+and 3, but don't push (step 4), and test locally instead (step 5).
+
+An unreleased `ALPINE_BRANCH` (debian, debian-s6) is not blocking if that branch has been pushed to GitHub - the
+overlay is fetched by git ref, so the development build can test it:
+
+```bash
+git ls-remote --heads https://github.com/bfren/docker-<base>.git <ALPINE_BRANCH>   # <base> is alpine or alpine-s6
+```
+
+If it finds the branch, push and let the development build test the image as usual, but say in the report (step 7)
+that the Alpine image must be tagged before this one is released. If neither the branch nor the tag exists, the image
+is blocked.
 
 ## 2. Read every change
 
@@ -167,7 +178,8 @@ Wait for any development builds still running, then give each image's release no
 * what was changed (files, and what was added to the changelog or README)
 * every check that failed or could not be run, and why
 * whether the commit was pushed, and if not, why
-* what's left before tagging - e.g. the base not released yet, or the dev build failed
+* what's left before tagging - e.g. the base not released yet, the dev build failed, or "release <alpine image>
+  first" when `ALPINE_BRANCH` isn't tagged yet
 
 Don't update `PROJECT_STATE.md` or the `index` `README.md` - `/close-session` does both once, at the end of the
 session.

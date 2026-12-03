@@ -44,8 +44,15 @@ alpine ─┬─ debian ─── debian-s6 ─── mariadb
 
 Release in this order: **alpine → debian → alpine-s6 → debian-s6 → downstream images**.
 
-* `debian` clones the alpine overlay at `ALPINE_BRANCH` (a `vX.Y.Z` tag), so alpine must be tagged first.
-* `debian-s6` builds `FROM debian` and clones the alpine-s6 overlay at `ALPINE_BRANCH`, so both must be released first.
+* `debian` fetches the alpine overlay at `ALPINE_BRANCH` (a git ref - branch or tag) in `Dockerfile.esh`. It can be
+  built and tested against alpine's pushed `vX.Y.Z` release branch before alpine is released, but alpine must be
+  tagged before debian is *released* - otherwise the release bakes in whatever the branch held at the time.
+* `debian-s6` builds `FROM debian` (`BASE_VERSION`, an image tag, so debian must be released first) and fetches the
+  alpine-s6 overlay at `ALPINE_BRANCH` the same way: alpine-s6's pushed branch is enough for development and testing,
+  but alpine-s6 must be tagged before debian-s6 is released.
+* Merging a release PR deletes its `vX.Y.Z` branch a few seconds before `auto-release` creates the `vX.Y.Z` tag. A
+  build that fetches the ref in that gap fails with `repository does not contain ref vX.Y.Z` - re-run it once the tag
+  exists.
 * Each image's `generate-dockerfiles.sh` pins its base with `BASE_VERSION`. When a base is being released, set the pin
   to the version that *will* be released, even before it is tagged, then cascade through the ecosystem in release
   order - each image is released once its base is tagged. A `-dev` suffix (e.g. `6.6.0-dev`, "built against an
