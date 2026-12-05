@@ -99,6 +99,9 @@ Images with a `CHANGELOG.md` (`../alpine` is the reference) follow [Keep a Chang
 * A new image copies `index/templates/build.yml` and follows "Adding an image" in `index/templates/README.md`.
 * Major: breaking changes. Minor: new features or behaviour. Revision: fixes, and rebuilds for upstream updates (e.g. a
   new base image or BusyBox version with no behaviour change).
+  * An image's bump comes from its own changes. Taking a new base is a revision, even when the base was a minor
+    release (debian-s6 5.0.6 took debian 6.1.0) - the changelog links to the base's. A breaking change in the base is a
+    major bump here too. Otherwise every minor base release would cascade as a minor through about 20 images.
 * Every image and bfren-bin repository has a "release tags" ruleset: `v*` tags can't be deleted or moved, by anyone. A
   broken release is never deleted and re-made under the same version - fix it and release the next revision (or, for a
   bfren-bin image, the next `VERSION`). `main` is protected too, so every change goes through a branch and pull

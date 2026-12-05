@@ -205,6 +205,9 @@ jobs:
         run: |
           # a matrix of calls shares one release - the first creates it, and the rest (or one that loses the race to
           # create it) find it already there; any other error fails the step
+          # a job that loses the race can still fail ("Published releases must have a valid tag", then "release not
+          # found") when its last view runs before the winner's release is visible - "re-run failed jobs" then passes
+          # (nushell 261205); the images are already pushed, so only the release step needs it
           gh release view "${RELEASE}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1 \
             || gh release create "${RELEASE}" -R "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --generate-notes \
             || gh release view "${RELEASE}" -R "${GITHUB_REPOSITORY}" >/dev/null
