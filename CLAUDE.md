@@ -102,6 +102,8 @@ Images with a `CHANGELOG.md` (`../alpine` is the reference) follow [Keep a Chang
   * An image's bump comes from its own changes. Taking a new base is a revision, even when the base was a minor
     release (debian-s6 5.0.6 took debian 6.1.0) - the changelog links to the base's. A breaking change in the base is a
     major bump here too. Otherwise every minor base release would cascade as a minor through about 20 images.
+  * Adding an OS edition (e.g. an Alpine 3.25 folder, with `latest` moving to it) is a minor bump, even when it comes
+    with a new base (nginx 9.1.0). Moving an image's only OS version is a revision.
 * Every image and bfren-bin repository has a "release tags" ruleset: `v*` tags can't be deleted or moved, by anyone. A
   broken release is never deleted and re-made under the same version - fix it and release the next revision (or, for a
   bfren-bin image, the next `VERSION`). `main` is protected too, so every change goes through a branch and pull
