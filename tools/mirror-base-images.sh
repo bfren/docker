@@ -16,7 +16,7 @@
 set -euo pipefail
 
 # Alpine minor and Debian major versions used by bfren images - keep in step with docker-alpine and docker-debian
-ALPINE_MINORS="${ALPINE_MINORS:-3.20 3.21 3.22 3.23 3.24}"
+ALPINE_MINORS="${ALPINE_MINORS:-3.20 3.21 3.22 3.23 3.24 3.25}"
 DEBIAN_MAJORS="${DEBIAN_MAJORS:-12 13}"
 
 # Caddy minor version of the builder used by docker-caddy-proxy (CADDY_BUILDER in its Dockerfile) - keep in step with it
