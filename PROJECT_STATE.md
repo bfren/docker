@@ -56,8 +56,6 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 
 ## Open questions
 
-* Does `mariadb-install-db` write `mariadb_upgrade_info`? If not, `server_is_not_initialised` stays true and the
-  `mariadb` run script regenerates `/tmp/init.sql` on every restart, before it is removed again. Checked by task 6.
 * What TLS versions does vsftpd 3.0.5 on Alpine allow by default, now `ssl_tlsv1` is gone? Checked by task 6.
 * Does Pi-hole v6 accept the Unbound containers as `FTLCONF_dns_upstreams: ${IP_RANGE}.2;${IP_RANGE}.200`? The format
   matches Pi-hole's documentation but hasn't been run. Checked by task 6.
