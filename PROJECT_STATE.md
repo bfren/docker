@@ -32,8 +32,7 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    publish `alpine3.25` tags - none existed on 2026-12-06.
 4. `prep-release` skill: `gh run watch` exits early (exit 0 or 1) while a run is still queued, so its result is
    unreliable. Wait with a loop on `gh run view <id> --json status` until `completed`, then read `conclusion`.
-5. Delete leftover branches: `build-on-push` in figlet and unbound on GitHub (PR #1, merged), and alpine-s6's
-   local-only `v7.0.5`.
+5. Delete the leftover `build-on-push` branches in figlet and unbound on GitHub (PR #1, merged).
 6. Rename each image's `.github/workflows/build.yml` from `name: build` to `name: publish`, to match
    `templates/build.yml` - on each image's next release branch, not a release of its own. None is done yet.
 7. Check by hand on the released images (the builds don't cover these):
