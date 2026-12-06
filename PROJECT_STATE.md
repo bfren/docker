@@ -52,8 +52,7 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
    `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
 10. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
-11. freshrss has a leftover `v5.0.1` branch on GitHub, from before 6.0.x - delete it if nothing needs it.
-12. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
+11. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
     the next release branch.
 
 ## Open questions
