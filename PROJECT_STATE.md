@@ -35,14 +35,13 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 5. Rename each image's `.github/workflows/build.yml` from `name: build` to `name: publish`, to match
    `templates/build.yml` - on each image's next release branch, not a release of its own. None is done yet.
 6. Check by hand on the released images (the builds don't cover these):
-   * ftps - logins work (including under Podman `UserNS=auto`), and
+   * ftps - logins work under Podman `UserNS=auto` (logging in is checked), and
      `openssl s_client -tls1 -starttls ftp -connect <host>:21` is refused.
    * mariadb - after the first start, `/tmp/init.sql` is gone and a restart does not recreate it.
    * postgresql - `pg-restore <folder>` works end to end.
-   * alpine-s6 - the container is healthy (cron check), and an unknown `BF_TZ` only warns.
+   * alpine-s6 - an unknown `BF_TZ` only warns (the cron health check works).
    * unbound - the Pi-hole example starts, Pi-hole answers through both Unbound containers, and its admin site works
      behind caddy-proxy (`docker-compose-with-proxy.yml`).
-   * freshrss - logging in works (FreshRSS 1.31.0 replaced its bcrypt challenge login).
 7. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
 8. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
    website from them, hosted on GitHub Pages and published by GitHub Actions. It runs on every push to `main` in
