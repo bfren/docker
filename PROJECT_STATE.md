@@ -32,10 +32,9 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    publish `alpine3.25` tags - none existed on 2026-12-06.
 4. `prep-release` skill: `gh run watch` exits early (exit 0 or 1) while a run is still queued, so its result is
    unreliable. Wait with a loop on `gh run view <id> --json status` until `completed`, then read `conclusion`.
-5. Delete the leftover `build-on-push` branches in figlet and unbound on GitHub (PR #1, merged).
-6. Rename each image's `.github/workflows/build.yml` from `name: build` to `name: publish`, to match
+5. Rename each image's `.github/workflows/build.yml` from `name: build` to `name: publish`, to match
    `templates/build.yml` - on each image's next release branch, not a release of its own. None is done yet.
-7. Check by hand on the released images (the builds don't cover these):
+6. Check by hand on the released images (the builds don't cover these):
    * ftps - logins work (including under Podman `UserNS=auto`), and
      `openssl s_client -tls1 -starttls ftp -connect <host>:21` is refused.
    * mariadb - after the first start, `/tmp/init.sql` is gone and a restart does not recreate it.
@@ -44,23 +43,23 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    * unbound - the Pi-hole example starts, Pi-hole answers through both Unbound containers, and its admin site works
      behind caddy-proxy (`docker-compose-with-proxy.yml`).
    * freshrss - logging in works (FreshRSS 1.31.0 replaced its bcrypt challenge login).
-8. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
-9. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
+7. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
+8. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
    website from them, hosted on GitHub Pages and published by GitHub Actions. It runs on every push to `main` in
    `index`, fetching the READMEs from each image's `main` branch. The image list comes from
    `docker-index.code-workspace`, as for `clone-all.sh`.
-10. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
-    `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
-    `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
-11. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
-12. freshrss has a leftover `v5.0.1` branch on GitHub, from before 6.0.x - delete it if nothing needs it.
-13. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
+9. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
+   `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
+   `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
+10. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
+11. freshrss has a leftover `v5.0.1` branch on GitHub, from before 6.0.x - delete it if nothing needs it.
+12. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
     the next release branch.
 
 ## Open questions
 
 * Does `mariadb-install-db` write `mariadb_upgrade_info`? If not, `server_is_not_initialised` stays true and the
-  `mariadb` run script regenerates `/tmp/init.sql` on every restart, before it is removed again. Checked by task 7.
-* What TLS versions does vsftpd 3.0.5 on Alpine allow by default, now `ssl_tlsv1` is gone? Checked by task 7.
+  `mariadb` run script regenerates `/tmp/init.sql` on every restart, before it is removed again. Checked by task 6.
+* What TLS versions does vsftpd 3.0.5 on Alpine allow by default, now `ssl_tlsv1` is gone? Checked by task 6.
 * Does Pi-hole v6 accept the Unbound containers as `FTLCONF_dns_upstreams: ${IP_RANGE}.2;${IP_RANGE}.200`? The format
-  matches Pi-hole's documentation but hasn't been run. Checked by task 7.
+  matches Pi-hole's documentation but hasn't been run. Checked by task 6.
