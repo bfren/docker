@@ -29,8 +29,7 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 2. wordpress: WordPress 7.2 is due around 2026-12-08 (`WP_VERSION` 7.1.5, `WP_MINOR` 7.1), and NinjaFirewall has a new
    version (`NINJAFIREWALL_VERSION` 4.10.1). Update both in `overlay/tmp` on the next release branch.
 3. aspnet: move both versions (`10/ALPINE_MINOR`, `11/ALPINE_MINOR`) to Alpine 3.25 once Microsoft's .NET images
-   publish `alpine3.25` tags. `generate-dockerfiles.sh` has an uncommitted comment saying so, on `main` - commit it on
-   the next release branch.
+   publish `alpine3.25` tags - none existed on 2026-12-06.
 4. `prep-release` skill: `gh run watch` exits early (exit 0 or 1) while a run is still queued, so its result is
    unreliable. Wait with a loop on `gh run view <id> --json status` until `completed`, then read `conclusion`.
 5. Delete leftover branches: `build-on-push` in figlet and unbound on GitHub (PR #1, merged), and alpine-s6's
