@@ -122,9 +122,21 @@ Find it (it can take a few seconds to appear) and watch it in the background, th
 next image:
 
 ```bash
-gh run list -R bfren/docker-<image> --branch v<VERSION> --commit $(git rev-parse HEAD) --limit 1 --json databaseId,status
-gh run watch <databaseId> -R bfren/docker-<image> --exit-status   # in the background
+gh run list -R bfren/docker-<image> --workflow build.yml --branch v<VERSION> --commit $(git rev-parse HEAD) --limit 1 --json databaseId,status
 ```
+
+`--workflow build.yml` is needed because the push also starts `auto-pr`, which finishes first and would otherwise be
+the run you wait for. Then wait for the build in the background, checking its status until it is `completed`, and
+read the conclusion only after that:
+
+```bash
+id=<databaseId>
+while [ "$(gh run view $id -R bfren/docker-<image> --json status -q .status)" != "completed" ]; do sleep 30; done
+gh run view $id -R bfren/docker-<image> --json conclusion -q .conclusion   # must be "success"
+```
+
+Don't use `gh run watch` - it can exit early (with 0 or 1) while a run is still queued, so its exit code doesn't say
+whether the build passed.
 
 ## 5. Test
 
