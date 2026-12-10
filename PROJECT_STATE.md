@@ -14,7 +14,8 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 1. Rename each image's `.github/workflows/build.yml` from `name: build` to `name: publish`, to match
    `templates/build.yml` - in all 23 image repositories (not bfren-bin), during the next Alpine revision cascade
    (expected around mid-December), on each image's release branch rather than in a release of its own. None is done
-   yet (unbound 4.0.6 went out without it). Nothing depends on the name: `build / complete` comes from the job ids, and badges use the file name.
+   yet (unbound 4.0.6 went out without it). Nothing depends on the name: `build / complete` comes from the job ids,
+   and badges use the file name.
 2. Check by hand on the released images (the builds don't cover these):
    * ftps - logins work under Podman `UserNS=auto` (logging in is checked), and
      `openssl s_client -tls1 -starttls ftp -connect <host>:21` is refused.
