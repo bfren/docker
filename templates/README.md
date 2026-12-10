@@ -142,8 +142,12 @@ own repository, e.g. `bfren/busybox`) build with a second reusable workflow,
 [.github/workflows/build-bin.yml](../.github/workflows/build-bin.yml). It works the same way as `build.yml` - each
 platform builds on its own runner and is pushed by digest, then joined into one image - but it is much simpler:
 
-- **Pushes build.** A push to any branch builds `-dev` tags, and a push to `main` (e.g. merging a branch) builds the
-  release. Pushes that only change Markdown files don't build, and the workflow can also be run by hand.
+- **Three small workflows.** `build.yml` holds the matrix and is only called by the other two:
+  - `test.yml` - every push to a branch other than `main` builds `-dev` tags, docs-only pushes too, and ends with the
+    `build-complete` check the ruleset requires. It is the test for a pull request.
+  - `publish.yml` - a push to `main` (merging a pull request) builds the release, unless it only changes Markdown
+    files, which would rebuild the same `VERSION`. It can also be run by hand. Nothing waits on it, so a publish
+    workflow never blocks a pull request.
 - **Release builds are never cancelled.** On other branches a newer push cancels the running build, but on `main` it
   waits, so a release is never left half-tagged.
 - **Quay.io only**, as `quay.io/bfren-bin/<image>` - nothing goes to Docker Hub, and there are no tests or folders.
@@ -160,23 +164,20 @@ platform builds on its own runner and is pushed by digest, then joined into one 
   skip its test suite, which QEMU cannot run reliably.
 - Every image is built for `linux/amd64`, `linux/arm64` and `linux/arm/v7`.
 
-To build several versions, call it from a job with a matrix - each call must have different tags. BusyBox:
+To build several versions, call it from a job with a matrix - each call must have different tags. BusyBox's
+`build.yml`:
 
 ```yaml
-name: publish
+name: build
+
+# the image's builds, called by test.yml (branches, -dev tags) and publish.yml (main, release tags), so the matrix is
+# only listed here
 
 on:
-  push:
-    branches: ['**']
-    tags-ignore: ['**']
-    # docs-only pushes would rebuild the same VERSION, which main refuses
-    paths-ignore: ['**.md']
-  workflow_dispatch:
-
-# on other branches a newer push cancels the running build - on main it waits, so a release is never cancelled
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_name != 'main' }}
+  workflow_call:
+    secrets:
+      QUAY_TOKEN:
+        required: true
 
 jobs:
   build:
@@ -196,8 +197,37 @@ jobs:
         ${{ matrix.busybox }}-${VERSION}
     secrets:
       QUAY_TOKEN: ${{ secrets.QUAY_TOKEN }}
+```
 
-  # one check whose name does not change, for the ruleset to require - the matrix jobs are named after their versions
+`test.yml`:
+
+```yaml
+name: test
+
+# development builds: every push to a branch other than main builds -dev tags - documentation-only pushes too, so every
+# pull request gets the build-complete check the ruleset requires; publish.yml builds the release once it is merged
+
+on:
+  push:
+    branches-ignore: ['main']
+    tags-ignore: ['**']
+
+# a newer push cancels the older run, so it cannot finish last and overwrite the newer images
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    permissions:
+      # build-bin.yml's merge job asks for it to create releases, which it only does on main
+      contents: write
+    uses: ./.github/workflows/build.yml
+    secrets:
+      QUAY_TOKEN: ${{ secrets.QUAY_TOKEN }}
+
+  # one check whose name does not change, for the ruleset to require - the matrix jobs are named after their versions,
+  # so requiring them means editing the ruleset whenever a version is added or removed
   build-complete:
     if: always()
     needs: build
@@ -211,8 +241,39 @@ jobs:
           RESULT: ${{ needs.build.result }}
 ```
 
+`publish.yml`:
+
+```yaml
+name: publish
+
+# release builds: a push to main (a merged pull request) builds the release tags and the GitHub release - nothing waits
+# on this workflow, as test.yml tested the branch before it was merged
+
+on:
+  push:
+    branches: ['main']
+    # docs-only pushes would rebuild the same VERSION, which is refused
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+# a newer run waits, so a release is never cancelled halfway through tagging
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    permissions:
+      # to create the release
+      contents: write
+    uses: ./.github/workflows/build.yml
+    secrets:
+      QUAY_TOKEN: ${{ secrets.QUAY_TOKEN }}
+```
+
 The `main` ruleset requires only the `build-complete` check. The matrix jobs are named after their versions (e.g.
-`build (1.37.0) / merge`), so requiring those would mean editing the ruleset whenever a version is added or removed.
+`build / build (1.37.0) / merge`), so requiring those would mean editing the ruleset whenever a version is added or
+removed.
 
 With `VERSION` set to `261106`, gives `1.36.1-261106`, `1.37.0-261106` and `1.38.0-261106` (each with `-dev` when built
 from another branch).

@@ -94,8 +94,10 @@ Images with a `CHANGELOG.md` (`../alpine` is the reference) follow [Keep a Chang
   * Callers use `bfren/docker/.github/workflows/build.yml@main`.
 * The bfren-bin images (`quay.io/bfren-bin/busybox`, `figlet`, `nushell` and `unbound`, from `bfren/<name>`) build
   with `index/.github/workflows/build-bin.yml` instead - see "bfren-bin images" in `index/templates/README.md`.
-  Pushes to a branch build `-dev` tags and merging into `main` builds the release. Release tags are never
-  overwritten, so bump `VERSION` before merging.
+  Each repository has three workflows: `test.yml` builds `-dev` tags on every branch push (docs-only too) and holds
+  the required check, `publish.yml` builds the release when a merge into `main` changes more than Markdown, and
+  `build.yml` holds the matrix both call - a publish workflow never blocks a pull request. Release tags are never
+  overwritten, so bump `VERSION` before merging anything but docs.
 * A new image copies `index/templates/build.yml` and follows "Adding an image" in `index/templates/README.md`.
 * Major: breaking changes. Minor: new features or behaviour. Revision: fixes, and rebuilds for upstream updates (e.g. a
   new base image or BusyBox version with no behaviour change).
@@ -111,7 +113,8 @@ Images with a `CHANGELOG.md` (`../alpine` is the reference) follow [Keep a Chang
   no rulesets: commit straight to `main` (commits must be signed, and force pushes are blocked), unless a change needs
   testing first - e.g. the shared workflows - which goes on a branch.
 * Rulesets require one status check whose name never changes - `build / complete` in image repositories and
-  `build-complete` in bfren-bin repositories - never the matrix jobs, whose names change with the versions and folders.
+  `build-complete` (in `test.yml`) in bfren-bin repositories - never the matrix jobs, whose names change with the
+  versions and folders.
 * Commits made in a Claude cloud session are signed with the session's own key, so GitHub shows them as unverified and
   they can't be pushed to `index`'s `main`. A pull request can still merge them: GitHub signs the merge commit it
   creates (that got bfren/nushell#7 in), and should sign a squash commit the same way, though that is unconfirmed.
