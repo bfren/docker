@@ -2,21 +2,27 @@
 
 The handoff between sessions - see "Project state" in `CLAUDE.md` for how to keep it.
 
-## Last session (2026-12-10)
+## Last session (2026-12-16)
 
-* Unbound 1.26.3 (a security release - 11 CVEs, including possible remote code execution in DNS-over-QUIC):
-  bfren-bin/unbound 261209 released (source checksum and NLnet Labs PGP signature verified), then unbound 4.0.6
-  released on it. Every development and release build passed.
-* Index README: Unbound version updated.
+* Alpine 3.25.1 cascade: bfren-bin/busybox 261216 released (adds Alpine's `awk` use-after-free fix, CVE-2026-38753, to
+  1.38.0), then all 23 images released on it. Every release build passed.
+* Application updates in the cascade: nginx 1.30.9 (Alpine 3.24 and 3.25 only), Samba 4.23.14 (nine CVEs), Node.js
+  22.24 and 24.24.
+* Every image's `build.yml` workflow is now named `publish`.
+* Index README: Alpine, nginx, Node.js and Samba versions updated.
 
 ## Next
 
-1. Rename each image's `.github/workflows/build.yml` from `name: build` to `name: publish`, to match
-   `templates/build.yml` - in all 23 image repositories (not bfren-bin), during the next Alpine revision cascade
-   (expected around mid-December), on each image's release branch rather than in a release of its own. None is done
-   yet (unbound 4.0.6 went out without it). Nothing depends on the name: `build / complete` comes from the job ids,
-   and badges use the file name.
-2. Check by hand on the released images (the builds don't cover these):
+1. Node.js 26.15.0 (security fixes): Alpine 3.24 still had 26.13.1 on 2026-12-16. When Alpine packages it, release
+   node, then send 4.0.8 on it with Send 3.5.2 (reconnects to Redis after a long outage; send 4.0.7 has 3.5.1). If
+   Alpine takes more than a week or two, release send with 3.5.2 by itself.
+2. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
+   each. PHP 8.2 support ends on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the 12 security fixes in 8.2.36
+   (PHP 8.3, 8.4 and 8.5 have them). The baikal and wordpress changelogs say so; php's and nginx-php's don't.
+3. Fix the tests that can fail at random when they run in parallel (bfren/docker-alpine#193) in the next alpine release.
+   Until then, a single failed test in a development build may be this - debian 6.1.1's was. freshrss's
+   `check__after_complete__returns_true` can fail the same way.
+4. Check by hand on the released images (the builds don't cover these):
    * ftps - logins work under Podman `UserNS=auto` (logging in is checked), and
      `openssl s_client -tls1 -starttls ftp -connect <host>:21` is refused.
    * mariadb - after the first start, `/tmp/init.sql` is gone and a restart does not recreate it.
@@ -24,18 +30,18 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    * alpine-s6 - an unknown `BF_TZ` only warns (the cron health check works).
    * unbound - the Pi-hole example starts, Pi-hole answers through both Unbound containers, and its admin site works
      behind caddy-proxy (`docker-compose-with-proxy.yml`).
-3. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
-4. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
+5. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
+6. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
    website from them, hosted on GitHub Pages and published by GitHub Actions. It runs on every push to `main` in
    `index`, fetching the READMEs from each image's `main` branch. The image list comes from
    `docker-index.code-workspace`, as for `clone-all.sh`.
-5. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
+7. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
    `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
    `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
-6. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
-7. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
+8. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
+9. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
    the next release branch.
 
 ## Open questions
 
-* What TLS versions does vsftpd 3.0.5 on Alpine allow by default, now `ssl_tlsv1` is gone? Checked by task 2.
+* What TLS versions does vsftpd 3.0.5 on Alpine allow by default, now `ssl_tlsv1` is gone? Checked by task 4.
