@@ -29,6 +29,10 @@
 			"path": "../baikal"
 		},
 		{
+			"name": "bind",
+			"path": "../bind"
+		},
+		{
 			"name": "caddy-proxy",
 			"path": "../caddy-proxy"
 		},

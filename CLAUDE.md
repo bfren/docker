@@ -38,8 +38,8 @@ alpine ─┬─ debian ─── debian-s6 ─── mariadb
         └─ alpine-s6 ─┬─ nginx ─┬─ nginx-php ─── baikal, freshrss, wordpress
                       │         └─ nginx-webdav
                       ├─ node ─── send
-                      └─ aspnet, caddy-proxy, clamav, ftps, postgresql, redis,
-                         samba, unbound, wireguard
+                      └─ aspnet, bind, caddy-proxy, clamav, ftps, postgresql,
+                         redis, samba, unbound, wireguard
 ```
 
 Release in this order: **alpine → debian → alpine-s6 → debian-s6 → downstream images**.
