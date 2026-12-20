@@ -131,7 +131,7 @@ For `php8.4` gives `php8.4`, `php8.4-7`, `php8.4-7.2`, `php8.4-7.2.1`, `php8.4-w
    runs when a branch is created with the workflow already in it - if the branch was pushed first, open the pull request
    by hand, titled `vX.Y.Z`.
 4. Make the new Quay.io repository public - the first push creates it as private.
-5. Copy the rulesets from another image, including "release tags". In the `main` ruleset, require the
+5. Copy the rulesets from another image, including `release-tags`. In the `main` ruleset, require the
    `build / complete` status check (it appears once the workflow has run). It passes only when every job has, and its
    name never changes - the other jobs are named after their folder and platform, so requiring those means editing the
    ruleset whenever they change.
