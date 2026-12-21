@@ -53,6 +53,8 @@ Release in this order: **alpine → debian → alpine-s6 → debian-s6 → downs
 * Merging a release PR deletes its `vX.Y.Z` branch a few seconds before `auto-release` creates the `vX.Y.Z` tag. A
   build that fetches the ref in that gap fails with `repository does not contain ref vX.Y.Z` - re-run it once the tag
   exists.
+* A tagged base can't be built on straight away: its images are only published when its release build finishes, a few
+  minutes later. Wait for that before pushing a downstream branch, or its development build fails with `not found`.
 * Each image's `generate-dockerfiles.sh` pins its base with `BASE_VERSION`. When a base is being released, set the pin
   to the version that *will* be released, even before it is tagged, then cascade through the ecosystem in release
   order - each image is released once its base is tagged. A `-dev` suffix (e.g. `6.6.0-dev`, "built against an
@@ -126,6 +128,8 @@ Images with a `CHANGELOG.md` (`../alpine` is the reference) follow [Keep a Chang
   title whenever one is merged, and the release rebuilds and pushes that `VERSION`'s images. So the only PRs ever
   merged are `vX.Y.Z` release branches (opened by `auto-pr`). A change that isn't worth a release (e.g. a README fix)
   waits on the next release branch - never open a separate PR for it.
+* `auto-pr` doesn't link issues. When a release fixes one, add `Closes #N` to the pull request's description, so merging
+  closes it - `(#N)` in a commit message only mentions it.
 
 ## README conventions
 
