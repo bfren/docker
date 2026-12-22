@@ -2,25 +2,17 @@
 
 The handoff between sessions - see "Project state" in `CLAUDE.md` for how to keep it.
 
-## Last session (2026-12-21)
+## Last session (2026-12-22)
 
-* Released on the Nushell 0.118.0 bases: aspnet 8.0.6, caddy-proxy 2.0.9, ftps 6.0.8, nginx-webdav 8.0.7, node 6.0.7,
-  postgresql 6.1.2, redis 8.0.7, samba 4.0.7, send 4.0.8, unbound 4.0.8 and wireguard 5.0.7.
-  * node's `26` folder moved to Alpine 3.25, with Node.js 26.15.1 (security fixes) and npm 12. send takes it, with Send
-    3.5.2.
-  * caddy-proxy's `proxy-token` still says "Unable to reach" when a connection fails on Nushell 0.118.0.
-* Prepared but not released: bind 1.0.1 and mariadb 10.1.4 - see task 1.
-* Confirmed in a container that `dbadm` could change what `mariadbd-safe` loads as root, and fixed it in mariadb 10.1.4.
+* Finished the Nushell 0.118.0 cascade: bind 1.0.1 and mariadb 10.1.4 are released, and the send 4.0.8 release build
+  passed.
+* Released caddy-proxy 2.1.0. `userHeader` in `conf.json` passes the logged-in user to the upstream in a request header
+  (bfren/docker-caddy-proxy#25).
+* Published the caddy-proxy 2026-12 domains schema in bfren/schemas, which adds `userHeader`.
 
 ## Next
 
-1. Finish the Nushell 0.118.0 cascade - two images left:
-   * bind 1.0.1 (docker-bind#2): ready to merge - the development build passed for `38fc960`.
-   * mariadb 10.1.4 (docker-mariadb#246): check that the development build for `3b2cb14` passed (run 50854413888, still
-     running at the end of the session), then merge. It has the `/etc/my.cnf` fix, which worked on a local build after a
-     first start and a restart.
-   * send 4.0.8: check that its release build passed (run 50854467330, also still running).
-   * When all are done, change "Nushell 0.117+" in `CLAUDE.md` to 0.118+.
+1. Check that the caddy-proxy 2.1.0 release build passed (run 51114248344, still running at the end of the session).
 2. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
    each. PHP 8.2 support ends on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the security fixes in 8.2.36 (12)
    and 8.2.37 (15). All four changelogs say so.
@@ -54,6 +46,8 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 9. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
 10. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
     the next release branch.
+11. Rivendell's deploy instructions (bfren/rivendell#65) can use `userHeader` instead of an extra file in
+    `/sites/<primary>.d`. It needs caddy-proxy 2.1 or later.
 
 ## Open questions
 
