@@ -28,7 +28,7 @@ Use one of the base images as your `FROM` line - each README has a Quickstart th
 
 ### Choosing a tag
 
-Images are published to Quay.io (`quay.io/bfren/<image>`) and Docker Hub (`bfren/<image>`). Use a `MINOR` tag (e.g. `quay.io/bfren/caddy-proxy:2.0`) to get fixes without breaking changes, and read an image's changelog before moving to a new `MAJOR` version. Each README lists its tags.
+Images are published to Quay.io (`quay.io/bfren/<image>`) and Docker Hub (`bfren/<image>`). Use a `MINOR` tag (e.g. `quay.io/bfren/caddy-proxy:2.1`) to get fixes without breaking changes, and read an image's changelog before moving to a new `MAJOR` version. Each README lists its tags.
 
 ## Base Images
 
