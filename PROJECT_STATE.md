@@ -42,10 +42,13 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 7. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
    `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
    `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
-8. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
-9. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
-   the next release branch.
-10. Rivendell's deploy instructions (bfren/rivendell#65) can use `userHeader` instead of an extra file in
+8. In the next caddy-proxy release, add to the `hash_cache` comment in `overlay/etc/nu/scripts/bf-proxy/routes.nu`:
+   "The cache holds plaintext passwords in memory, and Caddy has no option to hash them - accepted, as anyone who can
+   read Caddy's memory can also see passwords arriving with each request."
+9. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
+10. mariadb: `test.nu` and the README's testing line still default to 13.0 - optionally move to the newest version on
+    the next release branch.
+11. Rivendell's deploy instructions (bfren/rivendell#65) can use `userHeader` instead of an extra file in
     `/sites/<primary>.d`. It needs caddy-proxy 2.1 or later.
 
 ## Open questions
