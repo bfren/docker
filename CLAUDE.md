@@ -182,6 +182,10 @@ Rules:
 
 * Nushell 0.118+, functional style: small composable functions. `hide-env` can't hide `CURRENT_FILE`, `FILE_PWD` or
   `PWD` (it errors, even with `--ignore-errors`).
+* In a condition, put a command call in brackets: `if (current) == $tz`. Without them (`if current == $tz`) Nushell
+  compares the word `current` as text, so the condition is never true - and nothing fails. After removing a function,
+  search for calls to it: a leftover call can run another command with the same name without an error (a leftover
+  `clean` in `bf/tz.nu` ran `bf clean`, which empties `/tmp`).
 * Keep options meant for debugging (e.g. `handle --debug`, `dump --always`, `ch --debug`) even when nothing calls
   them - don't remove them as unused.
 * Run externals through `bf handle` (e.g. `{ ^cmd } | bf handle --code-only`, `--ignore-error`), not raw `complete`.
