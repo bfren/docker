@@ -83,6 +83,10 @@ Add any that are missing - comments only, never a change to the code. If one bel
 `generate-dockerfiles.sh` as well. If a file already has uncommitted changes, don't touch it: give the comment in the
 report instead. Don't guess a reason - if it isn't clear why something was done, ask in the report.
 
+If reading the diff finds a bug, or anything else that needs a change to the code, stop and tell the user before step 3.
+Don't commit anything and don't leave a test or other file changed for a fix that hasn't been made - once the user has
+fixed and committed it, start again from step 1.
+
 ## 3. Changelog and README
 
 Follow `CLAUDE.md` - "Changelog". Check that:
@@ -160,6 +164,8 @@ repository (just `./test.nu` for an image with no per-version folders) - it must
 
 ## 6. Release notes
 
+Skip this step for an image that is not ready to merge (step 7).
+
 These become the squash-merge message, so write plain text that reads well without Markdown rendering. Don't start
 with the version - GitHub adds the PR title (`vX.Y.Z (#N)`) as the first line:
 
@@ -196,13 +202,25 @@ Full changelog: https://github.com/bfren/docker-<image>/blob/v<VERSION>/CHANGELO
 
 ## 7. Report
 
-Wait for any development builds still running, then give each image's release notes in a code block, and list:
+Wait for any development builds still running, then decide for each image whether it is **ready to merge**. Release
+notes are the signal to merge, so an image is only ready when all of these are true:
+
+* the commit from step 3 is pushed, nothing else is unpushed, and the working tree is clean
+* the development build for the current `HEAD` passed (or, for a blocked image, the local tests in step 5)
+* its base is released, and for debian and debian-s6 the Alpine image at `ALPINE_BRANCH` is tagged
+* nothing found in step 2 is still waiting for a fix or an answer
+
+Never give the release notes for an image that is not ready - not even marked as a draft. Start its report with
+**Not ready to merge**, then list what is left to do and who does it. Write the notes on a later run, when nothing is
+left.
+
+For an image that is ready, give its release notes in a code block. For every image, list:
 
 * what was changed (files, and what was added to the changelog or README), quoting any comments added
 * every check that failed or could not be run, and why
 * whether the commit was pushed, and if not, why
-* what's left before tagging - e.g. the base not released yet, the dev build failed, or "release <alpine image>
-  first" when `ALPINE_BRANCH` isn't tagged yet
+* what is left before merging, if anything - e.g. a fix the user needs to make, the base not released yet, the dev
+  build failed, or "release <alpine image> first" when `ALPINE_BRANCH` isn't tagged yet
 
 Don't update `PROJECT_STATE.md` or the `index` `README.md` - `/close-session` does both once, at the end of the
 session.
