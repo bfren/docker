@@ -191,6 +191,9 @@ Rules:
 * Run externals through `bf handle` (e.g. `{ ^cmd } | bf handle --code-only`, `--ignore-error`), not raw `complete`.
 * When you make a choice someone might undo, or drop an approach after trying it, comment the reason at the code it
   concerns (e.g. why a package is pinned to a revision, or why a restore deletes `/data` rather than moving it).
+* Cron jobs run as root, because BusyBox `crond` can't run jobs when it isn't root. A job that doesn't need root drops
+  it with `s6-setuidgid <user>` (see freshrss's `fr-actualize` and send's `send-cleanup`). Test it under `crond` in a
+  container after a first start: files created as root during start-up can stop it working until the next restart.
 * Remember that a failing external (non-zero exit) aborts a Nushell script - `pidof`, `grep` etc. exit 1 when they find
   nothing.
 * Tests live in `overlay/etc/nu/scripts/tests/*.nu`, exported from `tests/mod.nu`, named `<function>__<behaviour>`.
