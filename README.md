@@ -30,6 +30,36 @@ Use one of the base images as your `FROM` line - each README has a Quickstart th
 
 Images are published to Quay.io (`quay.io/bfren/<image>`) and Docker Hub (`bfren/<image>`). Use a `MINOR` tag (e.g. `quay.io/bfren/caddy-proxy:2.1`) to get fixes without breaking changes, and read an image's changelog before moving to a new `MAJOR` version. Each README lists its tags.
 
+### Dropping capabilities
+
+This is optional - the images work without it. Docker gives a container's root user a set of Linux capabilities, and most of them are never used. You can drop them all and add back only the ones the images need, by adding this to a service in your compose file:
+
+```yaml
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN         # start-up: giving files and volumes to the right user
+      - FOWNER        # start-up: setting permissions on files root does not own
+      - DAC_OVERRIDE  # start-up: writing configuration into folders root does not own
+      - SETUID        # starting a service as its own user
+      - SETGID
+      - KILL          # stopping a service that runs as its own user
+```
+
+Some images need one more:
+
+- [Caddy Proxy](https://github.com/bfren/docker-caddy-proxy): `NET_BIND_SERVICE`
+- [FTPS](https://github.com/bfren/docker-ftps): `SYS_CHROOT` - without it, logins fail with `500 OOPS: chroot`
+- [WireGuard](https://github.com/bfren/docker-wireguard): `NET_ADMIN`, which its Quickstart already adds
+
+This limits what a process that stays root can do - `cron` in every S6 image, and the Nginx, PHP-FPM, Samba and vsftpd master processes. Services that run as their own user have no capabilities either way.
+
+Leave out `KILL` and the container still starts, but `docker stop` waits for its timeout and then kills it.
+
+Checked on amd64 with one version of each image: Alpine S6, Baïkal, BIND, Caddy Proxy, ClamAV, FTPS, MariaDB, Nginx, Nginx PHP, Nginx WebDAV, PostgreSQL, Redis, Samba and Unbound start, pass their health check and stop cleanly (MariaDB does not stop cleanly with or without this - see [bfren/docker-mariadb#247](https://github.com/bfren/docker-mariadb/issues/247)). WireGuard starts, but was not checked with a tunnel. ASP.NET, FreshRSS, Node, Send and WordPress have not been checked, and neither have scheduled tasks such as database backups - test your own setup before relying on it.
+
 ## Base Images
 
 On both Alpine and Debian base images I use my own builds of [BusyBox](https://github.com/bfren/busybox) with default config and relevant patches from [Alpine Linux](https://alpinelinux.org).  This is a) to support arm/v7 and b) to ensure consistency between images so I can share scripts more easily.
