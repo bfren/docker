@@ -1,6 +1,6 @@
 ---
 name: prep-release
-description: Prepare a bfren image for release - check every commit since the last tag, bring the changelog and README up to date, make sure the base image is a released version (not -dev), and write the release notes. Use for "prep for release", "prepare <image> for release", "get <image> ready to release", /prep-release <image>.
+description: Prepare a bfren image for release - check every commit since the last tag, add any missing code comments, bring the changelog and README up to date, make sure the base image is a released version (not -dev), and write the release notes. Use for "prep for release", "prepare <image> for release", "get <image> ready to release", /prep-release <image>.
 argument-hint: <image> [<image> ...]
 ---
 
@@ -11,7 +11,8 @@ Run from `index`. Each argument is a sibling image repository (`../<image>`). Do
 the next - watch the builds in the background and check them in the report. An image whose base is earlier in the
 same run is blocked (step 1) until that base is tagged.
 
-The only commit this skill makes is the changelog and README (step 3), and the only push is that commit (step 4).
+The only commit this skill makes is the changelog, README and any missing comments (step 3), and the only push is that
+commit (step 4).
 Never commit or push anything else, and never tag or merge - leave other changes in the working tree and say what is
 ready. Running this skill is the user's explicit request to push that commit, under the conditions in step 4.
 
@@ -72,6 +73,16 @@ For a new bfren-bin build (`BUSYBOX_BUILD`, `NU_BUILD`, `FIGLET_BUILD`, `UNBOUND
 contains and link to its release (`https://github.com/bfren/<bin>/releases/tag/v<BUILD>`), whose notes list what
 changed - don't read the bin repository's sources or history. Do the same for a base image: link to its changelog.
 
+Then look for missing comments, so they are in this release rather than left over after it:
+
+* Each choice in the diff that someone might undo, and each approach tried or considered and dropped (including in this
+  conversation), needs a comment at the code it concerns, saying what and why (`CLAUDE.md` - "Code conventions").
+* Comments for this image waiting under Next in `PROJECT_STATE.md`.
+
+Add any that are missing - comments only, never a change to the code. If one belongs in `Dockerfile.esh`, re-run
+`generate-dockerfiles.sh` as well. If a file already has uncommitted changes, don't touch it: give the comment in the
+report instead. Don't guess a reason - if it isn't clear why something was done, ask in the report.
+
 ## 3. Changelog and README
 
 Follow `CLAUDE.md` - "Changelog". Check that:
@@ -91,16 +102,16 @@ source (the table there) - not the whole README:
 
 Run `python3 tools/fmt_tables.py apply ../<image>/README.md` and `check` - it must report `0 table(s) misaligned`.
 
-Then commit both together - only these two files, even if others have changes - so the README is in the release.
-Don't push yet:
+Then commit them together, with the files step 2 added comments to - only these files, even if others have changes - so
+they are all in the release. Don't push yet:
 
 ```bash
-git commit -m 'Prepping for release' -- CHANGELOG.md README.md
+git commit -m 'Prepping for release' -- CHANGELOG.md README.md <files with new comments>
 ```
 
 If `HEAD` is already an unpushed `Prepping for release` (or older `Prepping CHANGELOG.md for release`) commit from an
-earlier run, amend it instead (`git commit --amend --no-edit -- CHANGELOG.md README.md`), so there is still only one.
-If neither file has changes, skip the commit and say so.
+earlier run, amend it instead (`git commit --amend --no-edit -- <the same files>`), so there is still only one.
+If none of them has changes, skip the commit and say so.
 
 ## 4. Push
 
@@ -187,7 +198,7 @@ Full changelog: https://github.com/bfren/docker-<image>/blob/v<VERSION>/CHANGELO
 
 Wait for any development builds still running, then give each image's release notes in a code block, and list:
 
-* what was changed (files, and what was added to the changelog or README)
+* what was changed (files, and what was added to the changelog or README), quoting any comments added
 * every check that failed or could not be run, and why
 * whether the commit was pushed, and if not, why
 * what's left before tagging - e.g. the base not released yet, the dev build failed, or "release <alpine image>

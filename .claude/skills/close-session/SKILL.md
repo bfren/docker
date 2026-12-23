@@ -1,12 +1,15 @@
 ---
 name: close-session
-description: Close a working session - bring the index README's image versions up to date, rewrite PROJECT_STATE.md (the handoff to the next session) from what this session did, make sure its decisions and lessons are recorded where they belong, then commit and push. Use for "close the session", "wrap up", "end of session", "update the project state", /close-session.
+description: Close a working session - bring the index README's image versions up to date, rewrite PROJECT_STATE.md (the handoff to the next session) from what this session did, including any decisions and lessons still to be recorded, then commit and push. Only changes the index repository. Use for "close the session", "wrap up", "end of session", "update the project state", /close-session.
 ---
 
 # Close the session
 
 `PROJECT_STATE.md` and the versions in the `index` `README.md` are written once, here, at the end of a session - not
 during it. Run from `index`.
+
+Only change files in `index`. Never edit, commit or switch branches in an image repository, even to add a comment -
+anything missing there goes in `PROJECT_STATE.md` for the next session (step 4).
 
 ## 1. Gather
 
@@ -63,25 +66,29 @@ Lines wrap at 120 characters.
 
 ## 4. Record decisions and lessons
 
+Do this before committing (step 5), as it can add to `PROJECT_STATE.md`.
+
 List the choices this session made that someone might undo, and the approaches it tried or seriously considered and
 dropped (a reverted commit, a fix that didn't work, an option rejected after testing). For each, follow `CLAUDE.md` -
 "Project state":
 
 * **About specific code** - check the code has a comment saying what and why (`CLAUDE.md` - "Code conventions" asks
-  for it when the choice is made). If not, add it in the image's working tree, on its current branch. Don't commit it.
-* **A lasting rule across the ecosystem** - add it to `CLAUDE.md`. Don't commit it.
+  for it when the choice is made). If not, don't add it: put it under Next, with the image, the file and the comment's
+  full text, to be added on the image's next release branch (`/prep-release` looks for these).
+* **A lasting rule across the ecosystem** - add it to `CLAUDE.md`.
 * **Needed by a pending task** - put it in that task's line under Next (step 3).
 
 If none fits, leave it out.
 
 ## 5. Commit and push
 
-Running this skill is the user's explicit request to commit and push `README.md` (if step 2 changed it) and
-`PROJECT_STATE.md` - and nothing else. Commit each on its own, only that
+Running this skill is the user's explicit request to commit and push `README.md` (if step 2 changed it), `CLAUDE.md`
+(if step 4 changed it) and `PROJECT_STATE.md` - and nothing else. Commit each on its own, only that
 file, even if others have changes:
 
 ```bash
 git commit -m "Updating image versions" -- README.md     # only if step 2 changed it
+git commit -m "Updating project instructions" -- CLAUDE.md     # only if step 4 changed it
 git commit -m "Updating project state" -- PROJECT_STATE.md
 git status -sb   # must show only these commits ahead - no other unpushed commits
 git push
@@ -93,5 +100,4 @@ user.
 ## 6. Hand over
 
 Show the user a short summary of what changed in `PROJECT_STATE.md` and `README.md`, and whether they were pushed.
-List any comments step 4 added (image, file) and any `CLAUDE.md` change: they are uncommitted, so ask the user to
-commit them - an image's comment goes on its current or next release branch.
+List any comments step 4 put under Next (image, file), and quote any rule it added to `CLAUDE.md`.
