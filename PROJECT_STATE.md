@@ -4,22 +4,24 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 
 ## Last session (2026-12-24)
 
-* ftps 6.0.10 (branch `v6.0.10`, bfren/docker-ftps#198): added `smoke.sh`, which logs in over TLS, transfers a file and
-  checks the TLS versions. It is turned on in `test.nu` and the build, and passes on amd64 and arm64.
-* It found that `lftp` uploads are cut short over TLS 1.3 - a known fault in some clients. Added
-  `BF_FTPS_VSFTPD_ENABLE_TLS13` (default `1`) to turn TLS 1.3 off, and a README section on the problem.
-* The Podman `UserNS=auto` login to ftps was checked by hand, and works.
-* Release builds and failed builds now send a notification to ntfy (bfren/bfren#1). The change is in `index`, and on a
-  new release branch in every image, one revision above its last release - none is released yet.
+* Released caddy-proxy 2.1.3 and ftps 6.0.10. The ftps images are published; the caddy-proxy release build was still
+  running (task 1).
+* caddy-proxy 2.1.3: files in `/sites` are readable only by `www`, as in `/ssl` (bfren/rivendell#163). Checked at
+  start-up, after `proxy-regenerate` and with auto reload, but not on a bind mount from a real host.
+* ftps 6.0.10: added `smoke.sh`, which is run by `test.nu` and the build, and `BF_FTPS_VSFTPD_ENABLE_TLS13` (default
+  `1`), as some clients' uploads are cut short over TLS 1.3. The Podman `UserNS=auto` login was checked by hand, and
+  works.
+* Release builds and failed builds now send a notification to ntfy (bfren/bfren#1). Every other image has the change on
+  an unreleased release branch, one revision above its last release.
 * `bump.sh` stops if the new version's branch is already on origin.
 * The caddy-proxy 2.1.2 and mariadb 10.1.5 images are published, and bfren/docker-alpine-s6#228 is closed.
 
 ## Next
 
-1. Release ftps 6.0.10 - the build has passed. Run `/prep-release ftps` first: the changelog says `Unreleased` and the
-   README's tag examples still say 6.0.9. It stays a revision despite the new variable, because the default behaviour
-   doesn't change. Add to the comment above `BF_FTPS_VSFTPD_ENABLE_TLS13` in the `Dockerfile`: "on by default because
-   the fault is in the clients, and several have fixed it - see 'Uploads fail or are cut short' in the README".
+1. Check that the caddy-proxy 2.1.3 release build passed, then finish bfren/rivendell#163 in the rivendell repository:
+   ask for 2.1.3 or later in `deploy/README.md` and `scripts/deploy-check.ps1` (which uses the `2.1` tag), have
+   `deploy-check.ps1` check that `20-secret.json` is still mode 600 after a regenerate, and take out the README's
+   warning.
 2. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
    each. PHP 8.2 support ends on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the security fixes in 8.2.36 (12)
    and 8.2.37 (15). The changelogs say so.
@@ -75,8 +77,6 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
    `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
 10. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
-11. Rivendell's deploy instructions (bfren/rivendell#65) can use `userHeader` instead of an extra file in
-    `/sites/<primary>.d`. It needs caddy-proxy 2.1 or later.
 
 ## Open questions
 
