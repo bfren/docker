@@ -138,6 +138,7 @@ For `php8.4` gives `php8.4`, `php8.4-7`, `php8.4-7.2`, `php8.4-7.2.1`, `php8.4-w
 
 The repository needs the `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` and `QUAY_TOKEN` secrets, and `PAT` for `auto-pr` and
 `auto-release`. Quay.io logs in as the repository owner (`bfren`), unless a `QUAY_USERNAME` secret is passed as well.
+With an `NTFY_TOKEN` secret, a release or a failed build sends a notification to ntfy; without it, nothing is sent.
 
 ## bfren-bin images
 

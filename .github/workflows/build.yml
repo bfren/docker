@@ -65,6 +65,9 @@ on:
         required: false
       QUAY_TOKEN:
         required: true
+      NTFY_TOKEN:
+        description: Access token for notifications - without it, none are sent
+        required: false
 
 permissions:
   contents: read
@@ -305,3 +308,17 @@ jobs:
             [ "${RESULT}" = "success" ] || { echo "The build finished with results: ${RESULTS}." ; exit 1 ; }
           done
         shell: bash
+
+  # every push builds, so only a release or a failure is worth a notification - and a build that a newer push cancelled is
+  # neither. always() is needed or a failed job would skip this one
+  notify:
+    if: always() && (github.event_name == 'release' || (!cancelled() && contains(needs.*.result, 'failure')))
+    needs: [prepare, execute, merge]
+    uses: bfren/bfren/.github/workflows/notify.yml@main
+    with:
+      name: ${{ github.event.repository.name }}
+      results: ${{ toJSON(needs.*.result) }}
+      success-message: Docker Images Published
+      failure-message: ${{ github.event_name == 'release' && 'Failed to Publish Docker Images' || 'Docker Image Build Failed' }}
+    secrets:
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
