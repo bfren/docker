@@ -2,25 +2,29 @@
 
 The handoff between sessions - see "Project state" in `CLAUDE.md` for how to keep it.
 
-## Last session (2026-12-23)
+## Last session (2026-12-24)
 
-* Released every image from debian and alpine-s6 down on the alpine 4.1.4 base - a revision for each. All the release
-  builds had passed except caddy-proxy 2.1.2 and mariadb 10.1.5, which were still running (task 1).
-* mariadb 10.1.5: `docker stop` shuts the server down cleanly (bfren/docker-mariadb#247, closed), the server no longer
-  runs as root at any point, and `smoke.sh` tests both in `test.nu` and the build.
-* Cron jobs that don't need root no longer run as root, in wordpress 8.0.11, send 4.0.9, caddy-proxy 2.1.2 and mariadb
-  10.1.5 (bfren/docker-alpine-s6#228).
-* samba 4.0.8 also updates Samba to 4.23.15, and aspnet 8.0.7 no longer installs `tzdata` itself.
-* Found that the images grew by about 26 MB (11 MB compressed) with Nushell 0.118.0, not `tzdata` (1.5 MB) - accepted.
+* ftps 6.0.10 (branch `v6.0.10`, bfren/docker-ftps#198): added `smoke.sh`, which logs in over TLS, transfers a file and
+  checks the TLS versions. It is turned on in `test.nu` and the build, and passes on amd64 and arm64.
+* It found that `lftp` uploads are cut short over TLS 1.3 - a known fault in some clients. Added
+  `BF_FTPS_VSFTPD_ENABLE_TLS13` (default `1`) to turn TLS 1.3 off, and a README section on the problem.
+* The Podman `UserNS=auto` login to ftps was checked by hand, and works.
+* Release builds and failed builds now send a notification to ntfy (bfren/bfren#1). The change is in `index`, and on a
+  new release branch in every image, one revision above its last release - none is released yet.
+* `bump.sh` stops if the new version's branch is already on origin.
+* The caddy-proxy 2.1.2 and mariadb 10.1.5 images are published, and bfren/docker-alpine-s6#228 is closed.
 
 ## Next
 
-1. Check that the release builds of caddy-proxy 2.1.2 and mariadb 10.1.5 passed, then close bfren/docker-alpine-s6#228 -
-   all four of its cron changes are merged.
+1. Release ftps 6.0.10 - the build has passed. Run `/prep-release ftps` first: the changelog says `Unreleased` and the
+   README's tag examples still say 6.0.9. It stays a revision despite the new variable, because the default behaviour
+   doesn't change. Add to the comment above `BF_FTPS_VSFTPD_ENABLE_TLS13` in the `Dockerfile`: "on by default because
+   the fault is in the clients, and several have fixed it - see 'Uploads fail or are cut short' in the README".
 2. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
    each. PHP 8.2 support ends on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the security fixes in 8.2.36 (12)
    and 8.2.37 (15). The changelogs say so.
-3. In the next release of each of these images (none needs a release of its own):
+3. In the next release of each of these images (none needs a release of its own - each has a release branch open, with
+   the ntfy change):
    * alpine - add to the 4.1.2 changelog entry that Nushell 0.118.0 makes the image about 26 MB bigger (11 MB
      compressed). The official binaries are now built for speed (`opt-level = 3`) rather than size - probably the main
      cause, but not measured. We chose to accept this rather than go back to 0.117.0 or compile Nushell ourselves.
@@ -40,7 +44,8 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    bind mount, keep stopping the container but with a clear error naming the path, not a warning - nginx's
    `/etc/nginx` ownership relies on `ch.d`. `BF_ENABLE_INIT_CH` already turns `ch.d` off. The capability list in the
    issue's comment is out of date - the index README has the tested one. Not yet checked with it: aspnet, freshrss,
-   node, send, wordpress, a WireGuard tunnel, any cron job, and mariadb since 10.1.5 changed how the server starts.
+   node, send, wordpress, a WireGuard tunnel, any cron job, and mariadb since 10.1.5 changed how the server starts (the
+   index README still says that MariaDB does not stop cleanly).
    Image READMEs can link to the index section on their next release.
 5. Read-only root filesystem (bfren/docker-alpine#195): not doing the whole issue, which is a major version for most
    images. Two parts are worth doing on their own. `tzdata` at build time is done (alpine 4.1.3). Still to do: set the
@@ -49,8 +54,6 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    `bf user add` (`11-user.nu`) and wordpress's config symlink and plugin templates. The environment store is now
    `$BF_ETC/env.d`, so moving it to `/run` would need its own variable.
 6. Check by hand on the released images (the builds don't cover these):
-   * ftps - logins work under Podman `UserNS=auto` (logging in is checked), and
-     `openssl s_client -tls1 -starttls ftp -connect <host>:21` is refused.
    * mariadb - after the first start, `/tmp/init.sql` is gone and a restart does not recreate it.
    * postgresql - `pg-restore <folder>` works end to end.
    * alpine-s6 - an unknown `BF_TZ` only warns, and a valid one is set without network access. Both worked on local
@@ -77,6 +80,5 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 
 ## Open questions
 
-* What TLS versions does vsftpd 3.0.5 on Alpine allow by default, now `ssl_tlsv1` is gone? Checked by task 6.
 * Does s6-overlay need `/run` mounted `exec`? The comment on bfren/docker-alpine#195 suggests `/run:noexec`, which
   would stop the container if it does. Not checked.
