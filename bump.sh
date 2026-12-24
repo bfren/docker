@@ -59,6 +59,14 @@ echo "Updating ${IMAGE} from ${CURRENT_VERSION} to ${NEW_VERSION}."
 #======================================================================================================================
 
 NEW_BRANCH="v${NEW_VERSION}"
+
+# the bump may already have been pushed from another computer
+REMOTE_BRANCH=`git ls-remote origin "refs/heads/${NEW_BRANCH}"`
+if [[ -n "${REMOTE_BRANCH}" ]] ; then
+    echo "Branch ${NEW_BRANCH} already exists on origin - to continue with it, run: git switch ${NEW_BRANCH}"
+    exit 1
+fi
+
 git branch ${NEW_BRANCH}
 git checkout ${NEW_BRANCH}
 
