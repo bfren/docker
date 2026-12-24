@@ -168,6 +168,8 @@ platform builds on its own runner and is pushed by digest, then joined into one 
 - Every build gets the `VERSION` and `NATIVE` build arguments. `NATIVE` is `false` under QEMU - BusyBox uses it to
   skip its test suite, which QEMU cannot run reliably.
 - Every image is built for `linux/amd64`, `linux/arm64` and `linux/arm/v7`.
+- **Notifications are sent by the callers**, using each repository's `NTFY_TOKEN` secret - `build-bin.yml` runs once per
+  version, so it would send one for each. `test.yml` sends failed builds, and `publish.yml` the result of every release.
 
 To build several versions, call it from a job with a matrix - each call must have different tags. BusyBox's
 `build.yml`:
@@ -244,6 +246,19 @@ jobs:
         run: test "${RESULT}" = "success" || { echo "The build matrix finished with result '${RESULT}'." ; exit 1 ; }
         env:
           RESULT: ${{ needs.build.result }}
+
+  # every push builds, so only a failure is worth a notification - here and not in build-bin.yml, which runs once per
+  # version
+  notify:
+    if: ${{ !cancelled() && needs.build.result == 'failure' }}
+    needs: build
+    uses: bfren/bfren/.github/workflows/notify.yml@main
+    with:
+      name: ${{ github.event.repository.name }}
+      results: ${{ toJSON(needs.*.result) }}
+      failure-message: Binary Image Build Failed
+    secrets:
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
 ```
 
 `publish.yml`:
@@ -274,6 +289,19 @@ jobs:
     uses: ./.github/workflows/build.yml
     secrets:
       QUAY_TOKEN: ${{ secrets.QUAY_TOKEN }}
+
+  # one notification for the whole matrix; always() is needed or a failed build would skip it
+  notify:
+    if: always()
+    needs: build
+    uses: bfren/bfren/.github/workflows/notify.yml@main
+    with:
+      name: ${{ github.event.repository.name }}
+      results: ${{ toJSON(needs.*.result) }}
+      success-message: Binary Images Published
+      failure-message: Failed to Publish Binary Images
+    secrets:
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
 ```
 
 The `main` ruleset requires only the `build-complete` check. The matrix jobs are named after their versions (e.g.
