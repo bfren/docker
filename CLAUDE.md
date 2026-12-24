@@ -119,7 +119,7 @@ Images with a `CHANGELOG.md` (`../alpine` is the reference) follow [Keep a Chang
   versions and folders.
 * Commits made in a Claude cloud session are signed with the session's own key, so GitHub shows them as unverified and
   they can't be pushed to `index`'s `main`. A pull request can still merge them: GitHub signs the merge commit it
-  creates (that got bfren/nushell#7 in), and should sign a squash commit the same way, though that is unconfirmed.
+  creates (that got bfren/nushell#7 in), and a squash commit the same way (bfren/docker-ftps#198).
   Otherwise re-sign them locally (`git rebase --exec 'git commit --amend --no-edit -S' origin/main`) and force-push the
   branch.
   Recreating them through the GitHub API (e.g. `push_files`) doesn't help: those commits came out unsigned too, and
