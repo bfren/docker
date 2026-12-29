@@ -1,0 +1,62 @@
+---
+name: Check packages
+
+# Every week, compare the Alpine packages pinned by the images with Alpine's current builds - see
+# tools/check-packages.nu. The updates are listed in one issue in this repository, which is edited as they change and
+# closed when there are none. A notification is sent only when an update is added to the list, or the check fails.
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# two runs at once could each open an issue
+concurrency: check-packages
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      message: ${{ steps.issue.outputs.message }}
+    steps:
+      -
+        name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: index
+      -
+        name: Clone images
+        run: ./index/clone-all.sh
+      -
+        name: Check packages
+        # the alpine image is used because it has Nushell
+        run: |
+          docker run --rm --volume "${PWD}:/ws:ro" --entrypoint nu quay.io/bfren/alpine:latest \
+            /ws/index/tools/check-packages.nu --markdown > updates.md
+          cat updates.md >> "${GITHUB_STEP_SUMMARY}"
+      -
+        name: Update issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash index/tools/update-packages-issue.sh updates.md
+
+  notify:
+    if: always() && (needs.check.result == 'failure' || needs.check.outputs.message != '')
+    needs: check
+    uses: bfren/bfren/.github/workflows/notify.yml@main
+    with:
+      name: Docker packages
+      results: ${{ toJSON(needs.*.result) }}
+      success-message: ${{ needs.check.outputs.message }}
+      failure-message: Failed to Check Packages
+    secrets:
+      NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
