@@ -2,26 +2,28 @@
 
 The handoff between sessions - see "Project state" in `CLAUDE.md` for how to keep it.
 
-## Last session (2026-12-26)
+## Last session (2026-12-29)
 
-* Released freshrss 6.0.12: FreshRSS 1.31.1 (mostly security fixes), the ntfy notifications, and its own environment
-  store for the installation test. The release build was still running (task 1).
-* The caddy-proxy 2.1.3 release build passed, so its images are published.
+* Added a weekly check for Alpine package updates to `index` (`check-packages.yml`, Mondays at 07:00 UTC). It lists them
+  in one issue in bfren/docker and sends new ones to ntfy. Issues are now turned on there, and it has an `NTFY_TOKEN`
+  secret. Every pinned package was up to date.
+* The freshrss 6.0.12 release build passed, so its images are published. No image was released this session.
+* unbound's release branch (`v4.0.10`, pushed) has a new commit from 2026-12-26: a private domain exception in the
+  sample compose files.
 * The next release branches of freshrss (6.0.13), caddy-proxy (2.1.4) and ftps (6.0.11) contain only the version bump
-  and exist only on this machine - they have not been pushed. Every other image still has the ntfy change
-  (bfren/bfren#1) on an unreleased release branch, which is pushed.
+  and have not been pushed. They are not on the Windows machine, so they are only where the 2026-12-26 session ran.
+  Every other image still has the ntfy change (bfren/bfren#1) on an unreleased release branch, which is pushed.
 
 ## Next
 
-1. Check that the freshrss 6.0.12 release build passed.
-2. Finish bfren/rivendell#163 in the rivendell repository: ask for caddy-proxy 2.1.3 or later in `deploy/README.md` and
+1. Finish bfren/rivendell#163 in the rivendell repository: ask for caddy-proxy 2.1.3 or later in `deploy/README.md` and
    `scripts/deploy-check.ps1` (which uses the `2.1` tag), have `deploy-check.ps1` check that `20-secret.json` is still
    mode 600 after a regenerate, and take out the README's warning. The
    2.1.3 permissions on `/sites` have not been checked on a bind mount from a real host.
-3. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
+2. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
    each. PHP 8.2 support ends on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the security fixes in 8.2.36 (12)
    and 8.2.37 (15). The changelogs say so.
-4. In the next release of each of these images (none needs a release of its own - each has a release branch open, with
+3. In the next release of each of these images (none needs a release of its own - each has a release branch open, with
    the ntfy change):
    * alpine - add to the 4.1.2 changelog entry that Nushell 0.118.0 makes the image about 26 MB bigger (11 MB
      compressed). The official binaries are now built for speed (`opt-level = 3`) rather than size - probably the main
@@ -34,7 +36,7 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
      (`mariadbd-safe` used to restart the server inside it). Add the crash change to the 10.1.5 changelog entry too.
      Add 13.1 and 13.2 to `test.nu`, which `--all` misses (the build tests them), and optionally move its default and
      the README's testing line from 13.0 to the newest version.
-5. User namespaces (bfren/docker-alpine#194): test the images and document how. It needs a host with rootless Podman,
+4. User namespaces (bfren/docker-alpine#194): test the images and document how. It needs a host with rootless Podman,
    or a Docker daemon with `userns-remap` - ask before changing the daemon on the Windows machine. If `ch.d` fails on a
    bind mount, keep stopping the container but with a clear error naming the path, not a warning - nginx's
    `/etc/nginx` ownership relies on `ch.d`. `BF_ENABLE_INIT_CH` already turns `ch.d` off. The capability list in the
@@ -42,13 +44,13 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    node, send, wordpress, a WireGuard tunnel, any cron job, and mariadb since 10.1.5 changed how the server starts (the
    index README still says that MariaDB does not stop cleanly).
    Image READMEs can link to the index section on their next release.
-6. Read-only root filesystem (bfren/docker-alpine#195): not doing the whole issue, which is a major version for most
+5. Read-only root filesystem (bfren/docker-alpine#195): not doing the whole issue, which is a major version for most
    images. Two parts are worth doing on their own. `tzdata` at build time is done (alpine 4.1.3). Still to do: set the
    ownership of the image's own files when it is built, so `ch.d` only touches volumes and `/run` at start-up. Before
    any more, answer the open question about `/run` below. The issue's list of start-up writes misses postgresql's
    `bf user add` (`11-user.nu`) and wordpress's config symlink and plugin templates. The environment store is now
    `$BF_ETC/env.d`, so moving it to `/run` would need its own variable.
-7. Check by hand on the released images (the builds don't cover these):
+6. Check by hand on the released images (the builds don't cover these):
    * mariadb - after the first start, `/tmp/init.sql` is gone and a restart does not recreate it.
    * postgresql - `pg-restore <folder>` works end to end.
    * alpine-s6 - an unknown `BF_TZ` only warns, and a valid one is set without network access. Both worked on local
@@ -61,15 +63,19 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
      small test database, before the move to Nushell 0.118.0.
    * send - a file uploads and downloads. Reconnecting after a Redis outage worked on a local
      build, but only its health check page was used.
-8. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
-9. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
+7. Open `tjs` PRs in alpine (#184), debian (#125) and alpine-s6 (#220) - not looked at yet.
+8. Add a workflow to `index` that collects each image repository's `README.md` and builds a simple documentation
    website from them, hosted on GitHub Pages and published by GitHub Actions. It runs on every push to `main` in
    `index`, fetching the READMEs from each image's `main` branch. The image list comes from
    `docker-index.code-workspace`, as for `clone-all.sh`.
-10. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
-    `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
-    `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
-11. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
+9. Later, in a postgresql release of its own (tested in a container): a restore regenerates `postgresql.conf` and
+   `pg_hba.conf` (the README now says so), `pg-dump` stages dumps in `/tmp` on Docker's disk rather than in `/backup`,
+   `11-user.nu` creates a Linux account nothing uses, and `restore main` runs `conf generate` twice.
+10. caddy-proxy 3.0.0: remove `proxy-conf-schema.json` (deprecated in 2.0.4).
+11. `index` package check: when an update is added to an issue that is already open, check that the issue is edited and
+    only the new update is sent to ntfy - only tested with a stand-in for `gh`. In `check-packages.yml`, add to the
+    comment at the top: "There is one issue here, not one in each image's repository, because the workflow's own token
+    can't open issues in other repositories - that would need a PAT."
 
 ## Open questions
 
