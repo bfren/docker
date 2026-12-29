@@ -21,7 +21,8 @@ TITLE="Package updates available"
 # Find the open issue. This repository is public, so ignore any issue with the same title that the workflow didn't open.
 #======================================================================================================================
 
-ISSUE=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title \
+# (gh issue list --author never matches issues opened by a workflow, so use the API)
+ISSUE=$(gh api "repos/${GH_REPO}/issues?state=open&per_page=100&creator=github-actions%5Bbot%5D" \
     --jq "map(select(.title == \"${TITLE}\")) | .[0].number // empty")
 
 

@@ -13,7 +13,7 @@ mkdir bin
 cat > bin/gh <<'EOF'
 #!/bin/bash
 case "$1 $2" in
-    "issue list") [[ ! -f issue ]] || echo 7 ;;
+    "api repos/example/index/issues?"*"creator=github-actions%5Bbot%5D") [[ ! -f issue ]] || echo 7 ;;
     "issue view") if [[ $* == *url* ]] ; then echo https://example.com/7 ; else sed 's/$/\r/' issue ; fi ;;
     "issue create") echo create >> calls ; printf '%s' "${!#}" > issue ; echo https://example.com/7 ;;
     "issue edit") echo edit >> calls ; printf '%s' "${!#}" > issue ;;
@@ -22,7 +22,7 @@ case "$1 $2" in
 esac
 EOF
 chmod +x bin/gh
-export PATH=${TMP}/bin:${PATH} GITHUB_OUTPUT=${TMP}/output
+export PATH=${TMP}/bin:${PATH} GH_REPO=example/index GITHUB_OUTPUT=${TMP}/output
 
 # run with a list of updates, then print the changes made to the issue and the first line of the message
 run() {
