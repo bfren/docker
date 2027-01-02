@@ -2,27 +2,33 @@
 
 The handoff between sessions - see "Project state" in `CLAUDE.md` for how to keep it.
 
-## Last session (2026-12-29)
+## Last session (2027-01-02)
 
-* Added a weekly check for Alpine package updates to `index` (`check-packages.yml`, Mondays at 07:00 UTC). It lists them
-  in one issue in bfren/docker and sends new ones to ntfy. Issues are now turned on there, and it has an `NTFY_TOKEN`
-  secret. Every pinned package was up to date.
-* The freshrss 6.0.12 release build passed, so its images are published. No image was released this session.
-* unbound's release branch (`v4.0.10`, pushed) has a new commit from 2026-12-26: a private domain exception in the
-  sample compose files.
-* The next release branches of freshrss (6.0.13), caddy-proxy (2.1.4) and ftps (6.0.11) contain only the version bump
-  and have not been pushed. They are not on the Windows machine, so they are only where the 2026-12-26 session ran.
-  Every other image still has the ntfy change (bfren/bfren#1) on an unreleased release branch, which is pushed.
+* Released `v270102` of all four bfren-bin images (busybox, figlet, nushell and unbound). BusyBox has Alpine's fixes for
+  CVE-2025-60876, CVE-2026-124747 and CVE-2026-38755 in 1.38.0 and 1.37.0, and for CVE-2026-38753 and CVE-2026-38754 in
+  1.37.0 (1.38.0 already had them). The other three only gained ntfy notifications.
+* alpine (`v4.1.5`) and debian (`v6.1.4`) are moved to the 270102 builds of BusyBox, figlet and Nushell, and pushed.
+  debian's development build passed; alpine's was still running.
+* Every image has an unreleased release branch open, now all pushed, with the 2027 copyright years. All but freshrss,
+  caddy-proxy and ftps, which have already released it, also have the ntfy change (bfren/bfren#1). unbound's (`v4.0.10`)
+  adds a private domain exception to the sample compose files too. No image was released this session.
 
 ## Next
 
-1. Finish bfren/rivendell#163 in the rivendell repository: ask for caddy-proxy 2.1.3 or later in `deploy/README.md` and
-   `scripts/deploy-check.ps1` (which uses the `2.1` tag), have `deploy-check.ps1` check that `20-secret.json` is still
-   mode 600 after a regenerate, and take out the README's warning. The
-   2.1.3 permissions on `/sites` have not been checked on a bind mount from a real host.
+1. Release the BusyBox security fixes through the ecosystem, in release order. No published image has them yet.
+   * alpine 4.1.5 - check that its development build passed. The changelog has no 4.1.5 entry: add the three BusyBox
+     fixes under Security (CVE-2025-60876 and CVE-2026-124747 in `wget`, CVE-2026-38755 in `ash`), linking to
+     [270102](https://github.com/bfren/busybox/releases/tag/v270102). Say that `wget` now refuses URLs containing
+     unencoded spaces or control characters, and that `ash` stops with an error when function calls are nested 1,000
+     deep.
+   * debian 6.1.4 - the same changelog entry, and move `ALPINE_BRANCH` from `v4.1.4` to `v4.1.5`. Release it after
+     alpine.
+   * Then alpine-s6, debian-s6 and the images built on them, moving each `BASE_VERSION` (and debian-s6's
+     `ALPINE_BRANCH`). Include the changes in task 3. For php, nginx-php, baikal and wordpress, this can be the same
+     release as task 2.
 2. Early in January 2027, drop PHP 8.2 from php, nginx-php, baikal and wordpress, in that order - a major version for
-   each. PHP 8.2 support ends on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the security fixes in 8.2.36 (12)
-   and 8.2.37 (15). The changelogs say so.
+   each. PHP 8.2 support ended on 2026-12-31, and Alpine 3.22 still has 8.2.35, without the security fixes in 8.2.36
+   (12) and 8.2.37 (15). The changelogs say so.
 3. In the next release of each of these images (none needs a release of its own - each has a release branch open, with
    the ntfy change):
    * alpine - add to the 4.1.2 changelog entry that Nushell 0.118.0 makes the image about 26 MB bigger (11 MB
@@ -55,6 +61,7 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
    * postgresql - `pg-restore <folder>` works end to end.
    * alpine-s6 - an unknown `BF_TZ` only warns, and a valid one is set without network access. Both worked on local
      builds of 7.1.3 (Alpine 3.20 and 3.25).
+   * caddy-proxy - the 2.1.3 permissions on `/sites` on a bind mount from a real host.
    * unbound - the Pi-hole example starts, Pi-hole answers through both Unbound containers, and its admin site works
      behind caddy-proxy (`docker-compose-with-proxy.yml`).
    * freshrss - a first install succeeds without a restart, and cron's feed update leaves nothing in `/data` that `www`
@@ -81,3 +88,5 @@ The handoff between sessions - see "Project state" in `CLAUDE.md` for how to kee
 
 * Does s6-overlay need `/run` mounted `exec`? The comment on bfren/docker-alpine#195 suggests `/run:noexec`, which
   would stop the container if it does. Not checked.
+* Should bfren/busybox stop building 1.36.1? Alpine's `3.20-stable` has had no BusyBox commit since November 2025, so it
+  gets no fixes for the CVEs above (whether they affect it has not been checked), and alpine and debian only use 1.38.0.
